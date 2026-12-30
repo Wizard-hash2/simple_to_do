@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validText(value, maxLength) {
+      return value is string && value.size() <= maxLength && value.matches('.*[^\\s].*');
+    }
+
+    match /users/{uid}/lists/{listId} {
+      function validList() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['name', 'createdAt'])
+          && validText(data.name, 100);
+      }
+
+      allow read, delete: if owns(uid);
+      allow create: if owns(uid) && validList()
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && validList()
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      match /tasks/{taskId} {
+        function validTask() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['title', 'completed', 'createdAt'])
+            && validText(data.title, 500) && data.completed is bool;
+        }
+        function parentPath() {
+          return /databases/$(database)/documents/users/$(uid)/lists/$(listId);
+        }
+        allow read: if owns(uid) && exists(parentPath());
+        allow create: if owns(uid) && existsAfter(parentPath()) && validTask()
+          && request.resource.data.createdAt == request.time;
+        allow update: if owns(uid) && existsAfter(parentPath()) && validTask()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if owns(uid);
+      }
+    }
+  }
+}

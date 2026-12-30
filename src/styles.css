@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --color-navy: #102c3e;
+  --color-mint: #84e0cc;
+  --color-teal: #0c736c;
+  --color-muted: #566b79;
+}
+
+@layer base {
+  body {
+    @apply text-navy antialiased;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-default;
+  }
+  button:focus-visible {
+    @apply outline-2 outline-offset-2 outline-current;
+  }
+  label {
+    @apply block font-semibold text-sm mb-2;
+  }
+  svg.lucide {
+    @apply size-5 shrink-0;
+    stroke-width: 1.7;
+  }
+  input {
+    @apply min-w-0 outline-none placeholder:text-[#768894];
+  }
+  dialog {
+    @apply text-navy;
+  }
+  dialog::backdrop {
+    background: rgb(10 31 46 / 0.48);
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .auth-page {
+    @apply min-h-dvh flex items-center justify-center bg-[#edf3f4] px-4 py-8 md:px-8;
+  }
+  .auth-panel {
+    @apply grid w-full max-w-[470px] overflow-hidden rounded-3xl md:max-w-[968px] md:grid-cols-[44%_56%] md:min-h-[584px];
+    box-shadow:
+      0 24px 70px -24px #12344630,
+      0 3px 12px #12344608;
+  }
+  .field,
+  .composer {
+    @apply flex items-center gap-3 rounded-xl border border-[#ccd7dd] bg-white px-4 min-h-12 text-muted
+      focus-within:border-teal focus-within:ring-3 focus-within:ring-teal/10;
+  }
+  .field {
+    @apply text-navy;
+  }
+  .field > svg {
+    @apply text-muted;
+  }
+  .field input,
+  .composer input {
+    @apply flex-1 text-navy py-3;
+  }
+  .field .icon {
+    @apply -mr-2;
+  }
+  .primary,
+  .secondary,
+  .danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-12 font-semibold disabled:opacity-65
+      transition-colors duration-150;
+  }
+  .primary {
+    @apply bg-teal text-white enabled:hover:bg-[#085c56];
+  }
+  .primary:focus-visible,
+  .danger:focus-visible {
+    @apply outline-navy;
+  }
+  .secondary {
+    @apply bg-[#eef3f4] hover:bg-[#e3ebee];
+  }
+  .danger {
+    @apply bg-[#b6323b] hover:bg-[#97272e] text-white;
+  }
+  .icon {
+    @apply grid place-items-center size-10 shrink-0 rounded-lg text-muted hover:text-teal hover:bg-teal/5;
+  }
+  .remove:hover {
+    @apply text-red-700 bg-red-50;
+  }
+  .error {
+    @apply text-sm bg-red-50 text-red-800 px-4 py-3 rounded-xl;
+  }
+  .drawer {
+    @apply max-w-full m-0 max-h-dvh;
+  }
+  .prompt {
+    @apply m-auto w-[min(92%,440px)] rounded-2xl;
+  }
+  .sidebar {
+    @apply sticky top-0 flex flex-col h-dvh w-[min(86vw,290px)] md:w-64 lg:w-[286px] bg-navy text-white px-5 pt-8 pb-6 overflow-y-auto;
+  }
+  .sidebar .icon,
+  header .icon {
+    @apply text-white hover:bg-white/10;
+  }
+  .sidebar nav {
+    @apply min-h-12;
+  }
+  .list-link {
+    @apply w-full text-left flex items-center gap-3 px-3 py-3 font-medium text-[15px] rounded-xl hover:bg-white/10 focus-visible:-outline-offset-2;
+  }
+  .list-link[aria-current] {
+    @apply bg-[#1d4b55] text-mint;
+  }
+  .count {
+    @apply inline-grid place-items-center min-w-6 px-1 h-6 text-xs font-semibold rounded-lg bg-[#edf3f4] tabular-nums;
+  }
+  .list-link .count {
+    @apply bg-white/10;
+  }
+  .composer {
+    @apply py-1.5 px-2 pl-5 shadow-[0_4px_16px_#102c3e08];
+  }
+  .composer .primary {
+    @apply min-h-10 px-4 rounded-lg;
+  }
+  .task {
+    @apply gap-1 border-b border-[#e3e9ec];
+  }
+  .task label {
+    @apply mb-0 text-base font-medium;
+  }
+  .task .icon svg {
+    @apply size-[17px];
+  }
+  .box {
+    @apply grid shrink-0 place-items-center rounded-full size-[22px] border-[1.6px] border-[#879ea9] peer-checked:bg-teal peer-checked:border-teal;
+  }
+  .box svg {
+    @apply size-4 text-white;
+    stroke-width: 2.6;
+  }
+  .empty {
+    @apply flex flex-col items-center text-center;
+  }
+  .empty > svg {
+    @apply size-14 p-3 mb-4 rounded-2xl bg-[#e6f5f0] text-teal;
+  }
+  .empty h1,
+  .empty h2 {
+    @apply text-2xl font-bold mb-2 tracking-tight;
+  }
+  .empty p {
+    @apply text-muted;
+  }
+}

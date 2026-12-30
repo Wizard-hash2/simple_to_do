@@ -1,0 +1,6 @@
+.env*
+*.credentials
+*.log
+.firebase/
+tests/
+test-results/
