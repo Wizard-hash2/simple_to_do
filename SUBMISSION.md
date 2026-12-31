@@ -7,12 +7,12 @@
 
 ## Judge workspace
 
-The dedicated judge account contains fictional examples. Each list should show two open tasks after a fresh login.
+The dedicated judge account contains fictional examples. Check that each sidebar count matches the unchecked tasks after a fresh login. The account is shared, so the current completion states can change during judging.
 
-| List | Completed | Open |
-| --- | --- | --- |
-| Clinical Research | Review clinical guidelines | Prepare evaluation criteria · Draft sample clinical scenarios |
-| Project Development | Review project requirements | Configure development environment · Test application security |
+| List | Example tasks |
+| --- | --- |
+| Clinical Research | Review clinical guidelines · Prepare evaluation criteria · Draft sample clinical scenarios |
+| Project Development | Review project requirements · Configure development environment · Test application security |
 
 ## Checklist for each release
 
