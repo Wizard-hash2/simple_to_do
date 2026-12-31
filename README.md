@@ -6,7 +6,7 @@ A private, general-purpose to-do list for the ATF warm-up. Create and rename lis
 
 ## First sign-in and appearance
 
-1. Register with an email you control and a password of at least eight characters. Open the Firebase verification link in your inbox. Firebase manages the link and reports expired or invalid codes on its hosted page.
+1. Register with an email you control and a password of at least eight characters. Check your inbox and spam folder. Open the Firebase verification link and choose **Complete verification** if prompted. Firebase reports expired or invalid codes on its hosted page.
 2. Return to the app and choose **Check verification**. This reloads the account and requests a fresh ID token. If the message is missing, check spam and use **Resend verification email**. There is a 60-second cooldown between requests on this browser. Firebase also enforces its own limits.
 3. Accounts created before this change keep their data. Unverified users can sign in and request a link but cannot open lists until verification succeeds. A verified account opens directly on sign-in.
 4. Select the moon or sun beside the logo to switch themes. The app follows the device setting until you choose one, then remembers your choice locally.

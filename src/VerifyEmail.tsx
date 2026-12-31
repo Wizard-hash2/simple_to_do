@@ -106,8 +106,8 @@ export function VerifyEmail({ user, sendOnMount }: { user: User; sendOnMount: bo
           {needsFirstLink
             ? 'Request a verification link below for '
             : 'Open the verification link sent to '}
-          <strong className="wrap-anywhere">{user.email}</strong>. Return here after opening the
-          link to unlock your lists.
+          <strong className="wrap-anywhere">{user.email}</strong>. Choose <b>Complete verification</b>{' '}
+          on the Firebase page, then return here and check verification.
         </p>
         <p className="mt-3 text-sm text-muted">
           Missing or expired link? Request a new email below. Only use the latest link.
