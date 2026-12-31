@@ -4,6 +4,13 @@ A private, general-purpose to-do list for the ATF warm-up. Create and rename lis
 
 [Open RuralAI Workspace](https://ruralai-workspace.vercel.app) · [GitHub repository](https://github.com/Wizard-hash2/simple_to_do) · [Judge setup and demo](SUBMISSION.md)
 
+## First sign-in and appearance
+
+1. Register with an email you control and a password of at least eight characters. Open the Firebase verification link in your inbox. Firebase manages the link and reports expired or invalid codes on its hosted page.
+2. Return to the app and choose **Check verification**. This reloads the account and requests a fresh ID token. If the message is missing, check spam and use **Resend verification email**. There is a 60-second cooldown between requests on this browser. Firebase also enforces its own limits.
+3. Accounts created before this change keep their data. Unverified users can sign in and request a link but cannot open lists until verification succeeds. A verified account opens directly on sign-in.
+4. Select the moon or sun beside the logo to switch themes. The app follows the device setting until you choose one, then remembers your choice locally.
+
 ## Technology and hosting
 
 - React, TypeScript, Vite and Tailwind CSS provide the responsive interface. DM Sans is served locally.
@@ -17,7 +24,7 @@ Use Node.js 24, npm, Firebase CLI 16 and Java 25. Install the tools from trusted
 
 1. Run `npm ci`. If the CLI is missing, install it with `npm install -g firebase-tools@16`.
 2. Run `npm run emulators` to start the Auth and Firestore emulators. Keep this terminal open.
-3. In a second terminal, run `npm run dev:local` and open the printed URL. Create a fictional account and a list. Use test passwords only.
+3. In a second terminal, run `npm run dev:local` and open the printed URL. Create a fictional account. Open the verification link printed by the Auth emulator in the first terminal, then click **Check verification** and create a list. Use test passwords only.
 4. Stop both commands with Ctrl+C before running the automated tests, which start their own emulators.
 
 ## Run against an approved Firebase project
@@ -32,7 +39,7 @@ For this workspace, use the existing dedicated project and its private local con
 ## Security and code map
 
 - [Firebase initialization](src/firebase.ts) connects to local emulators only in emulator mode. [Session routing](src/main.tsx) redirects signed-out visits to `/login` and resets the workspace when the account changes. [Auth](src/Auth.tsx) handles registration, sign-in and validation.
-- [Data access](src/api.ts) uses `users/{uid}/lists/{listId}` and its `tasks/{taskId}` subcollection. Rules require the authenticated UID to match the path. They also validate field names, types, lengths, creation timestamps and task parents. No URL parameter grants access.
+- [Data access](src/api.ts) uses `users/{uid}/lists/{listId}` and its `tasks/{taskId}` subcollection. Rules require both a matching authenticated UID and a signed `email_verified` claim equal to true. They also validate field names, types, lengths, creation timestamps and task parents. No URL parameter grants access.
 - [Workspace](src/Workspace.tsx) derives counts from the tasks and displays changes after writes succeed. List deletion batches the current child tasks and list document together. [Dialogs](src/Dialog.tsx) use native modal focus handling.
 
 ## Verification
@@ -41,15 +48,21 @@ For this workspace, use the existing dedicated project and its private local con
 | --- | --- |
 | `npm run lint` | ESLint on source and tests |
 | `npm run typecheck` | Strict TypeScript |
-| `npm test` | Firebase emulators with two accounts, anonymous access, cross-user queries and changes, validation and owner operations |
-| `npm run test:browser` | Local Chrome with Firebase emulators, registration, login, reload, CRUD, counts, multiple browser contexts, mobile and desktop. Screenshots go to ignored `test-results/`. |
+| `npm test` | Firebase emulators with two accounts, anonymous and unverified access, token refresh, cross-user queries and changes, validation and owner operations |
+| `npm run test:browser` | Local Chrome with Firebase emulators, registration, verification, resend cooldown, light and dark themes, login, reload, CRUD, counts, multiple browser contexts, mobile and desktop. Screenshots go to ignored `test-results/`. |
 | `npm run build` | Type-check and build to `dist/` |
 
 For Playwright Chromium instead of installed Chrome, run `npx playwright install chromium`, then `BROWSER_CHANNEL=chromium npm run test:browser`.
 
 ### Hosted isolation test
 
-Use two ordinary, separate QA accounts on the approved project. Keep the judge account separate. Provide the project ID again as `TEST_TARGET_PROJECT_ID` in a private, ignored `.env.qa.local` alongside `TEST_EMAIL_A`, `TEST_PASSWORD_A`, `TEST_EMAIL_B` and `TEST_PASSWORD_B`. Use restrictive file permissions. Run `npm run test:hosted` only after checking the target. It signs in to the live service, creates temporary test documents, verifies anonymous and cross-account restrictions in both directions, and attempts to remove the test documents. An interrupted run can leave test data. Never commit or upload credential files.
+Use two separate, email-verified QA accounts on the approved project. Keep the judge account separate. Provide the project ID again as `TEST_TARGET_PROJECT_ID` in a private, ignored `.env.qa.local` alongside `TEST_EMAIL_A`, `TEST_PASSWORD_A`, `TEST_EMAIL_B` and `TEST_PASSWORD_B`. Use restrictive file permissions. Run `npm run test:hosted` only after checking the target. It signs in to the live service, creates temporary test documents, verifies anonymous and cross-account restrictions in both directions, and attempts to remove the test documents. An interrupted run can leave test data. Never commit or upload credential files.
+
+## Coordinating app and rules releases
+
+Keep the last working app revision, deployment ID and matching Firestore rules together. Confirm that the dedicated judge can sign in with a verified Firebase token before enforcing the new rules. Check for any live rules changes since the last release and preserve them. Publish only the reviewed Firestore rules and frontend to their existing projects. No migrations, data resets, new environment variables or per-user exceptions are required.
+
+If the frontend needs rollback, use the saved Vercel production deployment. Firestore rules are independent. Keep verification enforcement in place unless the owner explicitly approves rolling back a security change. Recheck access with the judge account after recovery.
 
 ## Release and limitations
 

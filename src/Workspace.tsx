@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ListChecks, ListPlus, LogOut, Menu, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { workspaceApi, type Data, type Task } from './api'
 import { client } from './firebase'
+import { ThemeToggle } from './Theme'
 import { Brand, Fields } from './Brand'
 import { Dialog, Prompt, type Action } from './Dialog'
 
@@ -199,6 +200,9 @@ export function Workspace({ uid, email }: { uid: string; email: string }) {
     <aside className="sidebar">
       <div className="flex justify-between items-center px-2">
         <Brand />
+        <div className="hidden md:block">
+          <ThemeToggle />
+        </div>
         <button
           className="icon md:hidden"
           aria-label="Close lists"
@@ -263,6 +267,9 @@ export function Workspace({ uid, email }: { uid: string; email: string }) {
       <div className="hidden md:block">{sidebar}</div>
       <header className="bg-navy flex items-center justify-between px-5 py-4 md:hidden">
         <Brand />
+        <div className="ml-auto mr-2">
+          <ThemeToggle />
+        </div>
         <button className="icon text-white" aria-label="Show lists" onClick={() => setDrawer(true)}>
           <Menu />
         </button>

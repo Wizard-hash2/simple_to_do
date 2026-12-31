@@ -1,8 +1,10 @@
+import { followLink } from './verify-emulator.mjs'
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase/app'
 import {
   initializeAuth,
+  sendEmailVerification,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -78,6 +80,16 @@ before(async () => {
           crypto.randomUUID(),
         )
     user.uid = result.user.uid
+    if (!hosted) {
+      await sendEmailVerification(result.user)
+      await followLink(result.user.email)
+      await result.user.reload()
+    }
+    assert.equal(
+      (await result.user.getIdTokenResult(true)).claims.email_verified,
+      true,
+      'QA accounts must have verified email before running isolation tests',
+    )
   }
   assert.notEqual(users[0].uid, users[1].uid)
   for (const user of users) {
@@ -153,3 +165,32 @@ test('owners can rename, edit, complete, reopen and delete list and task togethe
   await denied(getDoc(task))
   assert.equal((await getDoc(users[1].task)).exists(), true)
 })
+
+test(
+  'unverified users are denied even under their own UID, then gain access with a fresh verified token',
+  { skip: hosted },
+  async () => {
+    const { auth, db, app } = session('pending')
+    try {
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        crypto.randomUUID() + '@example.com',
+        crypto.randomUUID(),
+      )
+      const list = doc(collection(db, 'users', user.uid, 'lists'))
+      const task = doc(collection(list, 'tasks'))
+      await checkAccess(db, { list, task })
+      await sendEmailVerification(user)
+      await followLink(user.email)
+      await denied(getDocs(list.parent))
+      await user.reload()
+      assert.equal((await user.getIdTokenResult(true)).claims.email_verified, true)
+      await setDoc(list, newList())
+      await setDoc(task, newTask())
+      assert.equal((await getDoc(task)).data().title, 'QA task')
+      await checkAccess(db, users[0])
+    } finally {
+      await deleteApp(app)
+    }
+  },
+)

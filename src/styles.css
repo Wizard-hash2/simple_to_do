@@ -159,3 +159,69 @@
     @apply text-muted;
   }
 }
+
+.icon.theme-toggle {
+  color: #e4f3f5;
+}
+.icon.theme-toggle:hover {
+  background: #ffffff18;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-muted: #b2c7d2;
+  --color-teal: #86e2cf;
+  --color-navy: #0e2636;
+}
+[data-theme='dark'] body {
+  color: #e6f0f5;
+  background-color: #0a1c29;
+}
+[data-theme='dark'] :is(.field input, .composer input) {
+  color: #e6f0f5;
+  background-color: transparent;
+}
+[data-theme='dark'] :is(dialog, .auth-surface, .field, .composer) {
+  color: #e6f0f5;
+  background-color: #132e40;
+}
+[data-theme='dark'] .auth-page {
+  background: #061520;
+}
+[data-theme='dark'] :is(.field, .composer) {
+  border-color: #516d7e;
+}
+[data-theme='dark'] :is(.field, .composer):focus-within {
+  border-color: var(--color-teal);
+}
+[data-theme='dark'] input::placeholder {
+  color: #a2b9c7;
+}
+[data-theme='dark'] :is(.primary, .box:has(svg)) {
+  color: #08222b;
+  background: var(--color-teal);
+}
+[data-theme='dark'] .box svg {
+  color: #08222b;
+}
+[data-theme='dark'] .primary:enabled:hover {
+  background: #a0efde;
+}
+[data-theme='dark'] :is(.primary, .danger):focus-visible {
+  outline-color: #e6f0f5;
+}
+[data-theme='dark'] :is(.secondary, .count, .empty > svg) {
+  background: #214357;
+}
+[data-theme='dark'] .secondary:hover {
+  background: #30556b;
+}
+[data-theme='dark'] .task {
+  border-color: #2c4758;
+}
+[data-theme='dark'] :is(.error, .remove:hover) {
+  background-color: #4b2231;
+  color: #ffced4;
+}
+[data-theme='dark'] dialog::backdrop {
+  background: #02090fc9;
+}

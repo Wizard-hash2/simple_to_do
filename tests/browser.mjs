@@ -1,3 +1,4 @@
+import { followLink } from './verify-emulator.mjs'
 import { chromium } from 'playwright'
 import { build, preview } from 'vite'
 import { readFile } from 'node:fs/promises'
@@ -47,7 +48,14 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       true,
     )
+    await page.evaluate(async () => {
+      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})))
+    })
     await page.screenshot({ path: 'test-results/' + name + '.png', fullPage: true })
+  }
+  async function headingVerify(page) {
+    await page.getByRole('heading', { name: 'Verify your email' }).waitFor()
+    assert.equal(await page.getByRole('navigation').count(), 0)
   }
   const password = crypto.randomUUID()
   const a = await open(1440)
@@ -64,9 +72,32 @@ try {
   await capture(a, 'login')
   await click('Sign in')
   await see('Enter both your email and password.')
-  await auth(a, first, true)
+  await auth(a, 'bad..address@mail', true)
+  await see('Enter a valid email address.')
+  await a.getByLabel('Email address').fill(first)
+  await a.locator('#password').fill(password)
+  await click('Create account')
+  await headingVerify(a)
+  await a.getByText(/Verification email sent/).waitFor()
+  await click('Sign out')
+  await see('Welcome back')
+  await auth(a, first)
+  await headingVerify(a)
+  assert(await a.getByRole('button', { name: /Resend in/ }).isDisabled())
+  await click('Check verification')
+  await a.getByText(/Email not verified yet/).waitFor()
+  await click('Switch to dark mode')
+  await capture(a, 'verify-dark')
+  await a.reload()
+  await headingVerify(a)
+  assert(await a.getByRole('button', { name: /Resend in/ }).isDisabled())
+  await button(a, 'Switch to light mode').waitFor()
+  await followLink(first)
+  await click('Check verification')
+
   await see('Create your first list')
   await click('New list')
+  await capture(a, 'dialog-dark')
   await a.keyboard.press('Escape')
   await click('New list')
   await a.getByLabel('List name').fill('Planning')
@@ -101,6 +132,8 @@ try {
   await add('Review clinical guidelines')
   await button(a, 'Project Development 2 open').click()
   assert.equal(await a.getByText('Review clinical guidelines').count(), 0)
+  await capture(a, 'workspace-dark')
+  await click('Switch to light mode')
   await capture(a, 'workspace')
   await a.getByText('Review project requirements', { exact: true }).click()
   await a.getByRole('button', { name: 'Project Development 3 open' }).waitFor()
@@ -112,7 +145,24 @@ try {
   await see('Configure development environment')
   const b = await open(390)
   await capture(b, 'mobile-login')
-  await auth(b, 'blair-' + crypto.randomUUID() + '@example.com', true)
+  await b.emulateMedia({ colorScheme: 'dark' })
+  await button(b, 'Switch to light mode').waitFor()
+  const second = 'blair-' + crypto.randomUUID() + '@example.com'
+  await b.route(
+    '**/accounts:sendOobCode*',
+    (route) =>
+      route.fulfill({ status: 400, json: { error: { message: 'TOO_MANY_ATTEMPTS_TRY_LATER' } } }),
+    { times: 1 },
+  )
+  await auth(b, second, true)
+  await headingVerify(b)
+  await b.getByRole('alert').waitFor()
+  await b.clock.install()
+  await b.clock.fastForward(62000)
+  await button(b, 'Resend verification email').click()
+  await b.getByText(/Verification email sent/).waitFor()
+  await followLink(second)
+  await button(b, 'Check verification').click()
   await b.getByText('Create your first list').waitFor()
   assert.equal(await b.getByText('Project Development').count(), 0)
   await button(b, 'Show lists').click()
@@ -120,6 +170,8 @@ try {
   await b.getByText('Welcome back').waitFor()
   await auth(b, first)
   await b.getByText('Configure development environment').waitFor()
+  await capture(b, 'mobile-dark')
+  await button(b, 'Switch to light mode').click()
   await capture(b, 'mobile-workspace')
   await b.setViewportSize({ width: 320, height: 650 })
   await b.getByLabel('New task').fill('x'.repeat(500))
