@@ -6,6 +6,11 @@ A private, general-purpose to-do list for the ATF warm-up. Create and rename lis
 
 YOUTUBE VIDEO (https://youtu.be/oA1fC74C-Zs)
 
+Here is demo credentials:
+Email: ruralai-judge-4c13ddfea4@example.com
+
+Password: qMWoGV22n6FE2Vqtx6jhqNYDMXwcaA9!
+
 ## First sign-in and appearance
 
 1. Register with an email you control and a password of at least eight characters. Check your inbox and spam folder. Open the Firebase verification link and choose **Complete verification** if prompted. Firebase reports expired or invalid codes on its hosted page.
