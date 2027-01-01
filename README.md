@@ -4,6 +4,8 @@ A private, general-purpose to-do list for the ATF warm-up. Create and rename lis
 
 [Open RuralAI Workspace](https://ruralai-workspace.vercel.app) · [GitHub repository](https://github.com/Wizard-hash2/simple_to_do) · [Judge setup and demo](SUBMISSION.md)
 
+YOUTUBE VIDEO (https://youtu.be/oA1fC74C-Zs)
+
 ## First sign-in and appearance
 
 1. Register with an email you control and a password of at least eight characters. Check your inbox and spam folder. Open the Firebase verification link and choose **Complete verification** if prompted. Firebase reports expired or invalid codes on its hosted page.
